@@ -149,8 +149,16 @@ func installFromLocalArchive(ctx context.Context, meta getproviders.PackageMeta,
 				return authResult, err
 			}
 		}
+
+		// If the stat succeeded and we've confirmed that the contents of
+		// targetDir match the package we were about to install anyway then
+		// we don't have any more work to do here.
+		log.Printf("[INFO] Skipping local installation of provider %s %s as the existing contents already match the new contents", meta.Provider, meta.Version)
+		return authResult, nil
 	}
 
+	// The target directory is either not present or confirmed to be an empty directory,
+	// so proceed with installing the package.
 	err := unzip.Decompress(targetDir, filename, true, 0000)
 	if err != nil {
 		return authResult, err
